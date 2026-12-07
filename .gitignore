@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+storage/*.db*
+.pytest_cache/
+.ruff_cache/
+/agent/target
+.DS_Store

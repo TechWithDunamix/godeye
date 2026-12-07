@@ -1,0 +1,46 @@
+# GodEye with PostgreSQL and Redis. `docker compose up -d`; migrations run once before the service starts.
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: godeye
+      POSTGRES_USER: godeye
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck: {test: ["CMD-SHELL", "pg_isready -U godeye"], interval: 5s, retries: 20}
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+
+  migrate:
+    build: .
+    command: ["sillo", "db:migrate"]
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://godeye:${POSTGRES_PASSWORD}@postgres:5432/godeye
+    depends_on: {postgres: {condition: service_healthy}}
+
+  godeye:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://godeye:${POSTGRES_PASSWORD}@postgres:5432/godeye
+      GODEYE_REDIS_URL: redis://redis:6379/0
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on: {migrate: {condition: service_completed_successfully}, redis: {condition: service_started}}
+    healthcheck: {test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz')"], interval: 15s}
+    restart: unless-stopped
+
+  scheduler:
+    build: .
+    command: ["sillo", "schedule:run"]
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://godeye:${POSTGRES_PASSWORD}@postgres:5432/godeye
+    depends_on: {migrate: {condition: service_completed_successfully}}
+    restart: unless-stopped
+
+volumes:
+  pgdata:

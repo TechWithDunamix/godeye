@@ -1,0 +1,15 @@
+# Alert evaluation and retention: exactly one of these per installation, whatever the number of web workers.
+[Unit]
+Description=GodEye scheduler (alerts, retention)
+After=godeye.service
+
+[Service]
+User=godeye
+WorkingDirectory=/opt/godeye
+ExecStart=/opt/godeye/.venv/bin/sillo schedule:run
+Restart=always
+NoNewPrivileges=true
+ProtectSystem=strict
+
+[Install]
+WantedBy=multi-user.target

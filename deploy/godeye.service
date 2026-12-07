@@ -1,0 +1,17 @@
+# The web service on a plain server (code in /opt/godeye, settings in /opt/godeye/.env).
+[Unit]
+Description=GodEye central service
+After=network-online.target postgresql.service
+
+[Service]
+User=godeye
+WorkingDirectory=/opt/godeye
+ExecStartPre=/opt/godeye/.venv/bin/sillo db:migrate
+ExecStart=/opt/godeye/.venv/bin/uvicorn godeye.main:app --host 127.0.0.1 --port 8000 --workers 4 --proxy-headers
+Restart=always
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/opt/godeye/storage
+
+[Install]
+WantedBy=multi-user.target
