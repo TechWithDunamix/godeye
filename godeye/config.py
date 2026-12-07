@@ -2,11 +2,18 @@
 
 from __future__ import annotations
 
-from sillo.config import Config, Field
+import os
+
+from sillo.config import Config
+
+#: Where the database is when neither DATABASE_URL nor GODEYE_DATABASE_URL is set: a local file, for development.
+DEFAULT_DATABASE_URL = "sqlite://storage/godeye.db"
 
 
 class Settings(Config):
-    database_url: str = Field("sqlite://storage/godeye.db", alias="DATABASE_URL")
+    #: DATABASE_URL (the usual name, and what docker-compose sets) or GODEYE_DATABASE_URL. The env prefix alone would only read
+    #: the second, so the first is picked up below.
+    database_url: str = DEFAULT_DATABASE_URL
     #: Create tables at start-up instead of through migrations: tests and throwaway setups only.
     generate_schemas: bool = False
     #: Bearer tokens Nobus uses for the management API, comma separated (several allow rotating them). Never an agent key.
@@ -37,6 +44,13 @@ class Settings(Config):
 
     class Env:
         env_prefix = "GODEYE_"
+
+    def model_post_init(self, context: object, /) -> None:
+        super().model_post_init(context)
+        # Only when nothing else chose the database: GODEYE_DATABASE_URL and a value passed in directly both win.
+        plain = os.environ.get("DATABASE_URL")
+        if plain and self.database_url == DEFAULT_DATABASE_URL:
+            object.__setattr__(self, "database_url", plain)
 
     def tokens(self) -> list[str]:
         return [t.strip() for t in self.management_tokens.split(",") if t.strip()]

@@ -39,7 +39,7 @@ def database_url(tmp_path):
 def settings(database_url, monkeypatch):
     monkeypatch.setenv("SILLO_ENV_FILE", "")
     return Settings(
-        DATABASE_URL=database_url,
+        database_url=database_url,
         management_tokens=MANAGEMENT,
         key_pepper="test-pepper",
         generate_schemas=True,
