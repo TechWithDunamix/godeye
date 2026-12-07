@@ -82,8 +82,13 @@ done
 curl -fsS http://127.0.0.1:8000/healthz >/dev/null 2>&1 || { docker compose ps; docker compose logs --tail 50 godeye; fail "GodEye didn't come up (logs above)"; }
 
 say "Setting up NGINX on port 80"
-rm -f /etc/nginx/sites-enabled/default
-cat > /etc/nginx/sites-available/godeye.conf <<'EOF'
+# conf.d is read by every NGINX build (Debian's and nginx.org's); sites-enabled only by Debian's. The stock default sites would
+# answer port 80 instead of GodEye, so they're moved aside (kept as *.disabled).
+for stock in /etc/nginx/sites-enabled/default /etc/nginx/conf.d/default.conf; do
+  if [ -e "$stock" ]; then mv "$stock" "$stock.disabled"; echo "Moved $stock aside"; fi
+done
+rm -f /etc/nginx/sites-enabled/godeye.conf /etc/nginx/sites-available/godeye.conf   # from an earlier version of this script
+cat > /etc/nginx/conf.d/godeye.conf <<'EOF'
 # GodEye behind NGINX on plain HTTP. Agents and the management API both come in here.
 server {
     listen 80 default_server;
@@ -102,10 +107,21 @@ server {
     }
 }
 EOF
-ln -sf /etc/nginx/sites-available/godeye.conf /etc/nginx/sites-enabled/godeye.conf
 nginx -t
-systemctl reload nginx
-curl -fsS http://127.0.0.1/healthz >/dev/null || fail "NGINX is up but doesn't reach GodEye"
+systemctl restart nginx
+# NGINX takes a moment to answer with the new config.
+for _ in $(seq 1 10); do
+  if curl -fsS http://127.0.0.1/healthz >/dev/null 2>&1; then break; fi
+  sleep 1
+done
+if ! curl -fsS http://127.0.0.1/healthz >/dev/null 2>&1; then
+  echo "--- GodEye directly (port 8000):"; curl -sS -i --max-time 5 http://127.0.0.1:8000/healthz | head -5 || true
+  echo "--- Through NGINX (port 80):";      curl -sS -i --max-time 5 http://127.0.0.1/healthz | head -8 || true
+  echo "--- What listens on port 80:";      ss -ltnp 'sport = :80' || true
+  echo "--- NGINX servers on port 80:";     nginx -T 2>/dev/null | grep -nE '^# configuration file|listen +(\[::\]:)?80|server_name' || true
+  echo "--- NGINX error log:";              tail -n 15 /var/log/nginx/error.log || true
+  fail "NGINX is up but doesn't reach GodEye (details above)"
+fi
 
 IP="$(curl -fsS -4 --max-time 5 https://api.ipify.org 2>/dev/null || hostname -I | awk '{print $1}')"
 TOKEN="$(grep '^GODEYE_MANAGEMENT_TOKENS=' "$ENV_FILE" | cut -d= -f2 | cut -d, -f1)"
