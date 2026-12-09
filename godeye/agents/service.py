@@ -10,6 +10,7 @@ from sillo.record import transaction
 from godeye.core import security
 from godeye.core.clock import iso, now
 from godeye.core.errors import ApiError
+from godeye.login.service import login_view
 from godeye.models import Agent, AgentCredential, AgentStatus, Alert
 
 
@@ -137,4 +138,5 @@ async def view(agent: Agent, settings, *, credentials: bool = False) -> dict[str
             for c in rows
         ]
         out["open_alerts"] = await Alert.filter(agent_id=agent.id, status="open").count()
+        out["login"] = login_view(agent)
     return out

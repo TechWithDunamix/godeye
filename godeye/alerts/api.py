@@ -4,12 +4,13 @@ from __future__ import annotations
 
 from sillo import Depend, HttpContext, Query, Router
 
-from godeye.core.auth import require_management
+from godeye.core.auth import reader_of, require_reader
 from godeye.core.clock import iso
+from godeye.core.errors import ApiError
 from godeye.core.paging import page_params, paged
 from godeye.models import Alert
 
-router = Router(prefix="/api/v1/alerts", tags=["alerts"], dependencies=[Depend(require_management, get_context=True)])
+router = Router(prefix="/api/v1/alerts", tags=["alerts"], dependencies=[Depend(require_reader, get_context=True)])
 
 
 def view(a: Alert) -> dict:
@@ -36,6 +37,11 @@ async def alerts(
     rule=Query(None, type=str, max_length=64),
     paging=Depend(page_params),
 ):
+    reader = reader_of(ctx)
+    if reader is not None:
+        if agent_id and agent_id != reader.id:
+            raise ApiError(403, "forbidden", "A read token only reads its own agent's data.")
+        agent_id = reader.id
     rows = Alert.all().order_by("-opened_at")
     if status != "all":
         rows = rows.filter(status=status)

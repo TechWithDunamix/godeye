@@ -1,6 +1,6 @@
 """Every model GodEye stores. Tortoise reads ``__models__``."""
 
-from godeye.models.agents import Agent, AgentCredential, AgentStatus
+from godeye.models.agents import Agent, AgentAccessToken, AgentCredential, AgentStatus
 from godeye.models.alerts import Alert
 from godeye.models.audit import AuditEntry
 from godeye.models.telemetry import (
@@ -17,6 +17,7 @@ from godeye.models.telemetry import (
 
 __models__ = [
     Agent,
+    AgentAccessToken,
     AgentCredential,
     Alert,
     AuditEntry,

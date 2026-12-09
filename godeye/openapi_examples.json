@@ -1,0 +1,1024 @@
+{
+ "delete /api/v1/agents/{agent_id}": {
+  "status": 204,
+  "body": null
+ },
+ "delete /api/v1/agents/{agent_id}/login": {
+  "status": 200,
+  "body": {
+   "id": "agt_fhdspk3s3hp4m5o7p867",
+   "name": "Shop WAF",
+   "external_reference": "nobus-deployment-123",
+   "metadata": {
+    "plan": "business"
+   },
+   "status": "active",
+   "connection": "online",
+   "version": "0.4.2",
+   "hostname": "waf-01",
+   "created_at": "2026-12-09T02:59:53.609612Z",
+   "updated_at": "2026-12-09T02:59:54.959640Z",
+   "activated_at": "2026-12-09T02:59:53.625171Z",
+   "last_heartbeat_at": "2026-12-09T02:59:53.634772Z",
+   "last_seen_at": "2026-12-09T02:59:53.644417Z",
+   "last_transmission_at": "2026-12-09T02:59:53.644417Z",
+   "revoked_at": null,
+   "credentials": [
+    {
+     "key_id": "DbbX4H2CHUgJ",
+     "created_at": "2026-12-09T02:59:53.611563Z",
+     "last_used_at": "2026-12-09T02:59:53.625171Z",
+     "expires_at": null,
+     "revoked_at": null,
+     "active": true
+    }
+   ],
+   "open_alerts": 0,
+   "login": null
+  }
+ },
+ "get /api/v1/agent/me": {
+  "status": 200,
+  "body": {
+   "id": "agt_fhdspk3s3hp4m5o7p867",
+   "name": "Shop WAF",
+   "status": "active",
+   "connection": "offline"
+  }
+ },
+ "get /api/v1/agents": {
+  "status": 200,
+  "body": {
+   "data": [
+    {
+     "id": "agt_neblr7muhfvp8j5azzln",
+     "name": "Blog WAF",
+     "external_reference": null,
+     "metadata": {},
+     "status": "pending",
+     "connection": "never_connected",
+     "version": null,
+     "hostname": null,
+     "created_at": "2026-12-09T02:59:53.617933Z",
+     "updated_at": "2026-12-09T02:59:53.617959Z",
+     "activated_at": null,
+     "last_heartbeat_at": null,
+     "last_seen_at": null,
+     "last_transmission_at": null,
+     "revoked_at": null
+    },
+    {
+     "id": "agt_fhdspk3s3hp4m5o7p867",
+     "name": "Shop WAF",
+     "external_reference": "nobus-deployment-123",
+     "metadata": {
+      "plan": "pro"
+     },
+     "status": "active",
+     "connection": "online",
+     "version": "0.4.2",
+     "hostname": "waf-01",
+     "created_at": "2026-12-09T02:59:53.609612Z",
+     "updated_at": "2026-12-09T02:59:54.412415Z",
+     "activated_at": "2026-12-09T02:59:53.625171Z",
+     "last_heartbeat_at": "2026-12-09T02:59:53.634772Z",
+     "last_seen_at": "2026-12-09T02:59:53.644417Z",
+     "last_transmission_at": "2026-12-09T02:59:53.644417Z",
+     "revoked_at": null
+    }
+   ],
+   "page": 1,
+   "per_page": 50,
+   "total": 2,
+   "pages": 1
+  }
+ },
+ "get /api/v1/agents/{agent_id}": {
+  "status": 200,
+  "body": {
+   "id": "agt_fhdspk3s3hp4m5o7p867",
+   "name": "Shop WAF",
+   "external_reference": "nobus-deployment-123",
+   "metadata": {
+    "plan": "pro"
+   },
+   "status": "active",
+   "connection": "online",
+   "version": "0.4.2",
+   "hostname": "waf-01",
+   "created_at": "2026-12-09T02:59:53.609612Z",
+   "updated_at": "2026-12-09T02:59:54.412415Z",
+   "activated_at": "2026-12-09T02:59:53.625171Z",
+   "last_heartbeat_at": "2026-12-09T02:59:53.634772Z",
+   "last_seen_at": "2026-12-09T02:59:53.644417Z",
+   "last_transmission_at": "2026-12-09T02:59:53.644417Z",
+   "revoked_at": null,
+   "credentials": [
+    {
+     "key_id": "DbbX4H2CHUgJ",
+     "created_at": "2026-12-09T02:59:53.611563Z",
+     "last_used_at": "2026-12-09T02:59:53.625171Z",
+     "expires_at": null,
+     "revoked_at": null,
+     "active": true
+    }
+   ],
+   "open_alerts": 0,
+   "login": {
+    "username": "shop-waf",
+    "password_set_at": "2026-12-09T02:59:54.412152Z",
+    "locked_until": null
+   }
+  }
+ },
+ "get /api/v1/agents/{agent_id}/activity": {
+  "status": 200,
+  "body": {
+   "agent_id": "agt_fhdspk3s3hp4m5o7p867",
+   "since": "2026-12-08T02:59:54.825077Z",
+   "until": "2026-12-09T02:59:54.825077Z",
+   "last_seen_at": "2026-12-09T02:59:53.644417Z",
+   "last_transmission_at": "2026-12-09T02:59:53.644417Z",
+   "batches": 1,
+   "metric_samples": 6,
+   "security_events": 1,
+   "operational_logs": 1,
+   "nginx_logs": 1,
+   "health_snapshots": 1,
+   "collection_failures": 1
+  }
+ },
+ "get /api/v1/agents/{agent_id}/audit": {
+  "status": 200,
+  "body": {
+   "data": [
+    {
+     "id": 6,
+     "agent_id": "agt_fhdspk3s3hp4m5o7p867",
+     "at": "2026-12-09T02:59:54.810561Z",
+     "actor": "management token 1",
+     "client_ip": null,
+     "topic": "agent",
+     "action": "updated",
+     "details": {
+      "changed": [
+       "metadata"
+      ]
+     }
+    },
+    {
+     "id": 5,
+     "agent_id": "agt_fhdspk3s3hp4m5o7p867",
+     "at": "2026-12-09T02:59:54.414397Z",
+     "actor": "management token 1",
+     "client_ip": null,
+     "topic": "login",
+     "action": "password_changed",
+     "details": {
+      "username": "shop-waf"
+     }
+    }
+   ],
+   "page": 1,
+   "per_page": 50,
+   "total": 5,
+   "pages": 1
+  }
+ },
+ "get /api/v1/agents/{agent_id}/delivery-status": {
+  "status": 200,
+  "body": {
+   "agent_id": "agt_fhdspk3s3hp4m5o7p867",
+   "last_transmission_at": "2026-12-09T02:59:53.644417Z",
+   "last_batch": {
+    "batch_id": "batch-00000001",
+    "received_at": "2026-12-09T02:59:53.644417Z",
+    "counts": {
+     "metrics": {
+      "samples": 6,
+      "stored": 6,
+      "resets": 0
+     },
+     "events": {
+      "received": 3,
+      "stored": 3
+     },
+     "logs": {
+      "received": 1,
+      "stored": 1
+     },
+     "nginx": {
+      "received": 1,
+      "stored": 1
+     },
+     "health": {
+      "received": 1,
+      "stored": 1
+     },
+     "failures": {
+      "received": 1,
+      "stored": 1
+     }
+    }
+   },
+   "batches_last_hour": 1,
+   "batches_last_day": 1,
+   "queue": {
+    "pending": 4,
+    "dropped": {
+     "metrics": 0
+    }
+   },
+   "dropped": {
+    "metrics": 0
+   },
+   "failures_last_hour": 1
+  }
+ },
+ "get /api/v1/agents/{agent_id}/events": {
+  "status": 200,
+  "body": {
+   "data": [
+    {
+     "id": 3,
+     "event_reference_id": "cef-g7h8",
+     "occurred_at": "2026-12-09T02:59:53.644417Z",
+     "received_at": "2026-12-09T02:59:53.644417Z",
+     "event_name": "Web Request",
+     "severity": "Critical",
+     "priority": null,
+     "confidence": null,
+     "action": "Detect",
+     "incident_type": "Cross Site Scripting",
+     "incident_details": null,
+     "source": {
+      "ip": "198.51.100.7",
+      "port": null,
+      "country": null,
+      "identifier": null
+     },
+     "destination": {
+      "ip": null,
+      "port": null
+     },
+     "request": {
+      "host": null,
+      "method": "GET",
+      "uri_path": "/search",
+      "uri_query": null
+     },
+     "asset_name": null,
+     "practice": {
+      "type": null,
+      "subtype": null,
+      "name": null
+     },
+     "rule_id": null,
+     "match": {
+      "location": null,
+      "parameter": null,
+      "sample": null,
+      "reason": null,
+      "indicators": null
+     },
+     "source_format": "cef",
+     "fields": {
+      "cefDeviceProduct": "HTTPTransactionHandler",
+      "eventName": "Web Request",
+      "cefSeverity": "Critical",
+      "eventReferenceId": "cef-g7h8",
+      "securityAction": "Detect",
+      "waapIncidentType": "Cross Site Scripting",
+      "sourceIp": "198.51.100.7",
+      "httpUriPath": "/search",
+      "httpMethod": "GET"
+     }
+    }
+   ],
+   "page": 1,
+   "per_page": 50,
+   "total": 1,
+   "pages": 1
+  }
+ },
+ "get /api/v1/agents/{agent_id}/failures": {
+  "status": 200,
+  "body": {
+   "data": [
+    {
+     "collector": "prometheus",
+     "occurred_at": "2026-12-09T02:49:53Z",
+     "message": "connection refused (127.0.0.1:7465)",
+     "count": 3
+    }
+   ],
+   "page": 1,
+   "per_page": 50,
+   "total": 1,
+   "pages": 1
+  }
+ },
+ "get /api/v1/agents/{agent_id}/health": {
+  "status": 200,
+  "body": {
+   "agent_id": "agt_fhdspk3s3hp4m5o7p867",
+   "status": "active",
+   "connection": "online",
+   "last_heartbeat_at": "2026-12-09T02:59:53.634772Z",
+   "version": "0.4.2",
+   "server": {
+    "sampled_at": "2026-12-09T02:58:53Z",
+    "cpu_percent": 12.5,
+    "load_average": [
+     0.42,
+     0.37
+    ],
+    "memory": {
+     "total_bytes": 4294967296,
+     "used_bytes": 1717986918,
+     "percent": 40.0
+    },
+    "disks": [
+     {
+      "mount": "/",
+      "free_bytes": 21474836480,
+      "used_percent": 48.0
+     }
+    ],
+    "disk_free_min_bytes": 21474836480,
+    "disk_used_max_percent": 48.0,
+    "uptime_seconds": 864000.0,
+    "processes": {
+     "openappsec": {
+      "running": true
+     },
+     "nginx": {
+      "running": true
+     },
+     "agent": {
+      "running": true
+     }
+    },
+    "queue": {
+     "pending": 4,
+     "bytes": 18432
+    },
+    "collectors": {},
+    "connectivity": {}
+   },
+   "agent": {
+    "started_at": null,
+    "uptime_seconds": 864000.0,
+    "queue": {
+     "pending": 4,
+     "dropped": {
+      "metrics": 0
+     }
+    },
+    "collectors": {
+     "prometheus": {
+      "enabled": true,
+      "last_error": null
+     }
+    },
+    "processes": {
+     "openappsec": {
+      "running": true
+     },
+     "nginx": {
+      "running": true
+     }
+    },
+    "received_at": "2026-12-09T02:59:53.634772+00:00"
+   },
+   "recent_failures": [
+    {
+     "collector": "prometheus",
+     "occurred_at": "2026-12-09T02:49:53Z",
+     "message": "connection refused (127.0.0.1:7465)",
+     "count": 3
+    }
+   ],
+   "open_alerts": []
+  }
+ },
+ "get /api/v1/agents/{agent_id}/health-history": {
+  "status": 200,
+  "body": {
+   "data": [
+    {
+     "sampled_at": "2026-12-09T02:58:53Z",
+     "cpu_percent": 12.5,
+     "load_average": [
+      0.42,
+      0.37
+     ],
+     "memory": {
+      "total_bytes": 4294967296,
+      "used_bytes": 1717986918,
+      "percent": 40.0
+     },
+     "disks": [
+      {
+       "mount": "/",
+       "free_bytes": 21474836480,
+       "used_percent": 48.0
+      }
+     ],
+     "disk_free_min_bytes": 21474836480,
+     "disk_used_max_percent": 48.0,
+     "uptime_seconds": 864000.0,
+     "processes": {
+      "openappsec": {
+       "running": true
+      },
+      "nginx": {
+       "running": true
+      },
+      "agent": {
+       "running": true
+      }
+     },
+     "queue": {
+      "pending": 4,
+      "bytes": 18432
+     },
+     "collectors": {},
+     "connectivity": {}
+    }
+   ],
+   "page": 1,
+   "per_page": 50,
+   "total": 1,
+   "pages": 1
+  }
+ },
+ "get /api/v1/agents/{agent_id}/heartbeat": {
+  "status": 200,
+  "body": {
+   "agent_id": "agt_fhdspk3s3hp4m5o7p867",
+   "connection": "online",
+   "last_heartbeat_at": "2026-12-09T02:59:53.634772Z",
+   "seconds_since": 1.2,
+   "offline_after_seconds": 120,
+   "version": "0.4.2",
+   "hostname": "waf-01",
+   "reported": {
+    "started_at": null,
+    "uptime_seconds": 864000.0,
+    "queue": {
+     "pending": 4,
+     "dropped": {
+      "metrics": 0
+     }
+    },
+    "collectors": {
+     "prometheus": {
+      "enabled": true,
+      "last_error": null
+     }
+    },
+    "processes": {
+     "openappsec": {
+      "running": true
+     },
+     "nginx": {
+      "running": true
+     }
+    },
+    "received_at": "2026-12-09T02:59:53.634772+00:00"
+   }
+  }
+ },
+ "get /api/v1/agents/{agent_id}/logs": {
+  "status": 200,
+  "body": {
+   "data": [
+    {
+     "id": 1,
+     "occurred_at": "2026-12-09T02:39:53Z",
+     "level": "error",
+     "component": "orchestration",
+     "category": "policy",
+     "message": "Failed to load policy: local_policy.yaml line 14",
+     "source": "/var/log/nano_agent/cp-nano-orchestration.log",
+     "attributes": {}
+    }
+   ],
+   "page": 1,
+   "per_page": 50,
+   "total": 1,
+   "pages": 1
+  }
+ },
+ "get /api/v1/agents/{agent_id}/metrics": {
+  "status": 200,
+  "body": {
+   "data": [
+    {
+     "name": "detect_decisions_counter",
+     "type": "counter",
+     "help": "",
+     "labels": {},
+     "value": 19.0,
+     "sampled_at": "2026-12-09T02:29:53Z",
+     "resets": 0
+    },
+    {
+     "name": "prevent_decisions_counter",
+     "type": "counter",
+     "help": "",
+     "labels": {},
+     "value": 44.0,
+     "sampled_at": "2026-12-09T02:29:53Z",
+     "resets": 0
+    }
+   ],
+   "page": 1,
+   "per_page": 50,
+   "total": 3,
+   "pages": 1
+  }
+ },
+ "get /api/v1/alerts": {
+  "status": 200,
+  "body": {
+   "data": [],
+   "page": 1,
+   "per_page": 50,
+   "total": 0,
+   "pages": 0
+  }
+ },
+ "get /api/v1/analytics/attack-categories": {
+  "status": 200,
+  "body": {
+   "since": "2026-12-08T02:59:00Z",
+   "until": "2026-12-09T02:59:00Z",
+   "categories": []
+  }
+ },
+ "get /api/v1/analytics/attacks": {
+  "status": 200,
+  "body": {
+   "since": "2026-12-08T02:59:00Z",
+   "until": "2026-12-09T02:59:00Z",
+   "events_hourly": [
+    {
+     "hour": "2026-12-08T02:00:00Z",
+     "events": 0
+    },
+    {
+     "hour": "2026-12-08T03:00:00Z",
+     "events": 0
+    }
+   ],
+   "events_total": 0,
+   "by_type_from_metrics": {
+    "sql_injection": 0.0,
+    "vulnerability_scanning": 0.0,
+    "path_traversal": 0.0,
+    "ldap_injection": 0.0,
+    "evasion_techniques": 0.0,
+    "remote_code_execution": 0.0,
+    "xml_external_entity": 0.0,
+    "cross_site_scripting": 0.0,
+    "general": 0.0
+   }
+  }
+ },
+ "get /api/v1/analytics/blocked-requests": {
+  "status": 200,
+  "body": {
+   "since": "2026-12-08T02:59:00Z",
+   "until": "2026-12-09T02:59:00Z",
+   "hourly": [
+    {
+     "hour": "2026-12-08T02:00:00Z",
+     "blocked_events": 0,
+     "blocked_requests": 0.0
+    },
+    {
+     "hour": "2026-12-08T03:00:00Z",
+     "blocked_events": 0,
+     "blocked_requests": 0.0
+    }
+   ],
+   "totals": {
+    "blocked_requests": 0.0,
+    "blocked_events": 0,
+    "by_protection": {
+     "waf": 0.0,
+     "open_api": 0.0,
+     "bot_protection": 0.0,
+     "force_and_exception": 0.0
+    }
+   }
+  }
+ },
+ "get /api/v1/analytics/dashboard": {
+  "status": 200,
+  "body": {
+   "since": "2026-12-08T02:59:00Z",
+   "until": "2026-12-09T02:59:00Z",
+   "traffic": {
+    "requests": 1,
+    "sources": 1
+   },
+   "malicious": {
+    "assets_targeted": 0,
+    "suspected_sources": 0
+   },
+   "actions": {
+    "prevents": 0,
+    "detects": 0,
+    "overrides": 0,
+    "by_action": {}
+   },
+   "top_sources_high_and_above": [],
+   "timeline": [
+    {
+     "hour": "2026-12-08T02:00:00Z",
+     "events": 0,
+     "prevented": 0
+    },
+    {
+     "hour": "2026-12-08T03:00:00Z",
+     "events": 0,
+     "prevented": 0
+    }
+   ],
+   "levels": {},
+   "top_assets": [],
+   "assets": []
+  }
+ },
+ "get /api/v1/analytics/overview": {
+  "status": 200,
+  "body": {
+   "since": "2026-12-08T02:59:00Z",
+   "until": "2026-12-09T02:59:00Z",
+   "agents": {
+    "total": 2,
+    "by_status": {
+     "pending": 1,
+     "active": 1,
+     "disabled": 0,
+     "revoked": 0
+    },
+    "online": 1,
+    "offline": 1
+   },
+   "requests": {
+    "total": 690.0,
+    "blocked": 0.0,
+    "blocked_by": {
+     "waf": 0.0,
+     "open_api": 0.0,
+     "bot_protection": 0.0,
+     "force_and_exception": 0.0
+    }
+   },
+   "security_events": {
+    "total": 0,
+    "by_action": {}
+   },
+   "open_alerts": 0
+  }
+ },
+ "get /api/v1/analytics/threat-levels": {
+  "status": 200,
+  "body": {
+   "since": "2026-12-08T02:59:00Z",
+   "until": "2026-12-09T02:59:00Z",
+   "requests_by_threat_level": {
+    "none_or_info": 0.0,
+    "low": 0.0,
+    "medium": 0.0,
+    "high": 0.0
+   },
+   "events_by_severity": {}
+  }
+ },
+ "get /api/v1/analytics/top-source-ips": {
+  "status": 200,
+  "body": {
+   "since": "2026-12-08T02:59:00Z",
+   "until": "2026-12-09T02:59:00Z",
+   "sources": []
+  }
+ },
+ "get /api/v1/analytics/traffic": {
+  "status": 200,
+  "body": {
+   "since": "2026-12-08T02:59:00Z",
+   "until": "2026-12-09T02:59:00Z",
+   "totals": {
+    "requests": 690.0,
+    "blocked": 0.0,
+    "2xx": 0.0,
+    "4xx": 0.0,
+    "5xx": 0.0
+   },
+   "hourly": [
+    {
+     "hour": "2026-12-08T02:00:00Z",
+     "requests": 0.0,
+     "blocked": 0.0,
+     "2xx": 0.0,
+     "4xx": 0.0,
+     "5xx": 0.0
+    },
+    {
+     "hour": "2026-12-08T03:00:00Z",
+     "requests": 0.0,
+     "blocked": 0.0,
+     "2xx": 0.0,
+     "4xx": 0.0,
+     "5xx": 0.0
+    }
+   ]
+  }
+ },
+ "get /api/v1/auth/me": {
+  "status": 200,
+  "body": {
+   "agent": {
+    "id": "agt_fhdspk3s3hp4m5o7p867",
+    "name": "Shop WAF"
+   },
+   "username": "shop-waf"
+  }
+ },
+ "get /healthz": {
+  "status": 200,
+  "body": {
+   "status": "ok",
+   "database": true,
+   "version": "0.1.0"
+  }
+ },
+ "patch /api/v1/agents/{agent_id}": {
+  "status": 200,
+  "body": {
+   "id": "agt_fhdspk3s3hp4m5o7p867",
+   "name": "Shop WAF",
+   "external_reference": "nobus-deployment-123",
+   "metadata": {
+    "plan": "business"
+   },
+   "status": "active",
+   "connection": "online",
+   "version": "0.4.2",
+   "hostname": "waf-01",
+   "created_at": "2026-12-09T02:59:53.609612Z",
+   "updated_at": "2026-12-09T02:59:54.808997Z",
+   "activated_at": "2026-12-09T02:59:53.625171Z",
+   "last_heartbeat_at": "2026-12-09T02:59:53.634772Z",
+   "last_seen_at": "2026-12-09T02:59:53.644417Z",
+   "last_transmission_at": "2026-12-09T02:59:53.644417Z",
+   "revoked_at": null
+  }
+ },
+ "post /api/v1/agent/heartbeat": {
+  "status": 200,
+  "body": {
+   "agent_id": "agt_fhdspk3s3hp4m5o7p867",
+   "status": "active",
+   "server_time": "2026-12-09T02:59:53.634772+00:00"
+  }
+ },
+ "post /api/v1/agent/telemetry": {
+  "status": 200,
+  "body": {
+   "batch_id": "batch-00000001",
+   "accepted": true,
+   "duplicate": false,
+   "counts": {
+    "metrics": {
+     "samples": 6,
+     "stored": 6,
+     "resets": 0
+    },
+    "events": {
+     "received": 3,
+     "stored": 3
+    },
+    "logs": {
+     "received": 1,
+     "stored": 1
+    },
+    "nginx": {
+     "received": 1,
+     "stored": 1
+    },
+    "health": {
+     "received": 1,
+     "stored": 1
+    },
+    "failures": {
+     "received": 1,
+     "stored": 1
+    }
+   }
+  }
+ },
+ "post /api/v1/agents": {
+  "status": 201,
+  "body": {
+   "id": "agt_fhdspk3s3hp4m5o7p867",
+   "name": "Shop WAF",
+   "external_reference": "nobus-deployment-123",
+   "metadata": {
+    "plan": "pro"
+   },
+   "status": "pending",
+   "connection": "never_connected",
+   "version": null,
+   "hostname": null,
+   "created_at": "2026-12-09T02:59:53.609612Z",
+   "updated_at": "2026-12-09T02:59:53.610320Z",
+   "activated_at": null,
+   "last_heartbeat_at": null,
+   "last_seen_at": null,
+   "last_transmission_at": null,
+   "revoked_at": null,
+   "api_key": "gde_live_DbbX4H2CHUgJ_de7fT_2ZPk0XZSKsYbKjMzD_xHqsrBC41hqhBCAVD9I"
+  }
+ },
+ "post /api/v1/agents/{agent_id}/disable": {
+  "status": 200,
+  "body": {
+   "id": "agt_neblr7muhfvp8j5azzln",
+   "name": "Blog WAF",
+   "external_reference": null,
+   "metadata": {},
+   "status": "disabled",
+   "connection": "never_connected",
+   "version": null,
+   "hostname": null,
+   "created_at": "2026-12-09T02:59:53.617933Z",
+   "updated_at": "2026-12-09T02:59:54.934770Z",
+   "activated_at": null,
+   "last_heartbeat_at": null,
+   "last_seen_at": null,
+   "last_transmission_at": null,
+   "revoked_at": null
+  }
+ },
+ "post /api/v1/agents/{agent_id}/enable": {
+  "status": 200,
+  "body": {
+   "id": "agt_neblr7muhfvp8j5azzln",
+   "name": "Blog WAF",
+   "external_reference": null,
+   "metadata": {},
+   "status": "pending",
+   "connection": "never_connected",
+   "version": null,
+   "hostname": null,
+   "created_at": "2026-12-09T02:59:53.617933Z",
+   "updated_at": "2026-12-09T02:59:54.939452Z",
+   "activated_at": null,
+   "last_heartbeat_at": null,
+   "last_seen_at": null,
+   "last_transmission_at": null,
+   "revoked_at": null
+  }
+ },
+ "post /api/v1/agents/{agent_id}/revoke": {
+  "status": 200,
+  "body": {
+   "id": "agt_neblr7muhfvp8j5azzln",
+   "name": "Blog WAF",
+   "external_reference": null,
+   "metadata": {},
+   "status": "revoked",
+   "connection": "never_connected",
+   "version": null,
+   "hostname": null,
+   "created_at": "2026-12-09T02:59:53.617933Z",
+   "updated_at": "2026-12-09T02:59:54.945529Z",
+   "activated_at": null,
+   "last_heartbeat_at": null,
+   "last_seen_at": null,
+   "last_transmission_at": null,
+   "revoked_at": "2026-12-09T02:59:54.944097Z"
+  }
+ },
+ "post /api/v1/agents/{agent_id}/rotate-key": {
+  "status": 200,
+  "body": {
+   "id": "agt_neblr7muhfvp8j5azzln",
+   "name": "Blog WAF",
+   "external_reference": null,
+   "metadata": {},
+   "status": "pending",
+   "connection": "never_connected",
+   "version": null,
+   "hostname": null,
+   "created_at": "2026-12-09T02:59:53.617933Z",
+   "updated_at": "2026-12-09T02:59:53.617959Z",
+   "activated_at": null,
+   "last_heartbeat_at": null,
+   "last_seen_at": null,
+   "last_transmission_at": null,
+   "revoked_at": null,
+   "api_key": "gde_live_ctkNwnhphELx_IQ6m-qmTKbA2sgek_K6Wn2JIRkkp0Jb6axcBnl9Kuj4",
+   "previous_keys_valid_until": "2026-12-09T03:09:54.926020Z"
+  }
+ },
+ "post /api/v1/auth/logout": {
+  "status": 204,
+  "body": null
+ },
+ "post /api/v1/auth/token": {
+  "status": 200,
+  "body": {
+   "access_token": "gdt_2MFi5yfNd9nm_E6ojzd1Kl1bwgobeAFwa5iDHmyR_jN0aNang6WrfbbA",
+   "token_type": "bearer",
+   "expires_in": 3600,
+   "expires_at": "2026-12-09T03:59:54.421401Z",
+   "agent": {
+    "id": "agt_fhdspk3s3hp4m5o7p867",
+    "name": "Shop WAF"
+   }
+  }
+ },
+ "put /api/v1/agents/{agent_id}/login": {
+  "status": 200,
+  "body": {
+   "id": "agt_fhdspk3s3hp4m5o7p867",
+   "name": "Shop WAF",
+   "external_reference": "nobus-deployment-123",
+   "metadata": {
+    "plan": "pro"
+   },
+   "status": "active",
+   "connection": "online",
+   "version": "0.4.2",
+   "hostname": "waf-01",
+   "created_at": "2026-12-09T02:59:53.609612Z",
+   "updated_at": "2026-12-09T02:59:54.035312Z",
+   "activated_at": "2026-12-09T02:59:53.625171Z",
+   "last_heartbeat_at": "2026-12-09T02:59:53.634772Z",
+   "last_seen_at": "2026-12-09T02:59:53.644417Z",
+   "last_transmission_at": "2026-12-09T02:59:53.644417Z",
+   "revoked_at": null,
+   "credentials": [
+    {
+     "key_id": "DbbX4H2CHUgJ",
+     "created_at": "2026-12-09T02:59:53.611563Z",
+     "last_used_at": "2026-12-09T02:59:53.625171Z",
+     "expires_at": null,
+     "revoked_at": null,
+     "active": true
+    }
+   ],
+   "open_alerts": 0,
+   "login": {
+    "username": "shop-waf",
+    "password_set_at": "2026-12-09T02:59:54.034992Z",
+    "locked_until": null
+   }
+  }
+ },
+ "put /api/v1/agents/{agent_id}/login/password": {
+  "status": 200,
+  "body": {
+   "id": "agt_fhdspk3s3hp4m5o7p867",
+   "name": "Shop WAF",
+   "external_reference": "nobus-deployment-123",
+   "metadata": {
+    "plan": "pro"
+   },
+   "status": "active",
+   "connection": "online",
+   "version": "0.4.2",
+   "hostname": "waf-01",
+   "created_at": "2026-12-09T02:59:53.609612Z",
+   "updated_at": "2026-12-09T02:59:54.412415Z",
+   "activated_at": "2026-12-09T02:59:53.625171Z",
+   "last_heartbeat_at": "2026-12-09T02:59:53.634772Z",
+   "last_seen_at": "2026-12-09T02:59:53.644417Z",
+   "last_transmission_at": "2026-12-09T02:59:53.644417Z",
+   "revoked_at": null,
+   "credentials": [
+    {
+     "key_id": "DbbX4H2CHUgJ",
+     "created_at": "2026-12-09T02:59:53.611563Z",
+     "last_used_at": "2026-12-09T02:59:53.625171Z",
+     "expires_at": null,
+     "revoked_at": null,
+     "active": true
+    }
+   ],
+   "open_alerts": 0,
+   "login": {
+    "username": "shop-waf",
+    "password_set_at": "2026-12-09T02:59:54.412152Z",
+    "locked_until": null
+   }
+  }
+ }
+}

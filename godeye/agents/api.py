@@ -10,32 +10,82 @@ from sillo import Depend, HttpContext, Query, Router, created, no_content
 
 from godeye.agents import service
 from godeye.audit import service as audit
-from godeye.core.auth import require_management, settings_of
+from godeye.core.auth import reader_of, require_agent_reader, settings_of
 from godeye.core.clock import iso, now
+from godeye.core.errors import ApiError
 from godeye.core.paging import page_params, paged, range_params
+from godeye.login import service as login
 from godeye.models import Agent, AgentStatus, AuditEntry
 
-router = Router(prefix="/api/v1/agents", tags=["agents"], dependencies=[Depend(require_management, get_context=True)])
+router = Router(prefix="/api/v1/agents", tags=["agents"], dependencies=[Depend(require_agent_reader, get_context=True)])
 
 STATUSES = [s.value for s in AgentStatus]
 
 
 class AgentIn(BaseModel):
-    name: str = Field(min_length=1, max_length=200)
+    name: str = Field(min_length=1, max_length=200, description="What people call it", examples=["Shop WAF"])
     #: Nobus's own id for the deployment, opaque to GodEye
-    external_reference: str | None = Field(default=None, max_length=200)
-    metadata: dict[str, Any] = Field(default_factory=dict)
+    external_reference: str | None = Field(
+        default=None,
+        max_length=200,
+        description="Nobus's own id for the deployment, opaque to GodEye and searchable",
+        examples=["nobus-deployment-123"],
+    )
+    metadata: dict[str, Any] = Field(
+        default_factory=dict, description="Anything Nobus wants to keep with it", examples=[{"plan": "pro"}]
+    )
 
 
 class AgentPatch(BaseModel):
-    name: str | None = Field(default=None, min_length=1, max_length=200)
-    external_reference: str | None = Field(default=None, max_length=200)
-    metadata: dict[str, Any] | None = None
+    name: str | None = Field(
+        default=None, min_length=1, max_length=200, description="A new name", examples=["Shop WAF"]
+    )
+    external_reference: str | None = Field(
+        default=None, max_length=200, description="A new deployment reference", examples=["nobus-deployment-123"]
+    )
+    metadata: dict[str, Any] | None = Field(
+        default=None, description="Replaces the metadata as a whole", examples=[{"plan": "business"}]
+    )
+
+
+class LoginIn(BaseModel):
+    #: What clients sign in with: letters, digits and . _ @ -, kept in lower case
+    username: str = Field(
+        min_length=3,
+        max_length=64,
+        pattern=r"^[A-Za-z0-9._@-]+$",
+        description="What clients sign in with: letters, digits and `. _ @ -`, kept in lower case, unique across agents",
+        examples=["shop-waf"],
+    )
+    #: bcrypt reads at most 72 bytes
+    password: str = Field(
+        min_length=12,
+        max_length=72,
+        description="12 to 72 bytes, kept only as a bcrypt hash",
+        examples=["correct horse battery"],
+    )
+
+
+class PasswordIn(BaseModel):
+    #: The new password: 12 to 72 bytes (bcrypt reads at most 72)
+    password: str = Field(
+        min_length=12,
+        max_length=72,
+        description="The new password: 12 to 72 bytes, kept only as a bcrypt hash",
+        examples=["a brand new password"],
+    )
 
 
 class RotateIn(BaseModel):
     #: Keep the old key working this long, so the new one can reach the agent first. 0 stops it at once.
-    grace_seconds: int | None = Field(default=None, ge=0, le=7 * 24 * 3600)
+    grace_seconds: int | None = Field(
+        default=None,
+        ge=0,
+        le=7 * 24 * 3600,
+        description="Keep the old keys working this long (up to 7 days). 0 stops them now; "
+        "left out, GODEYE_ROTATION_GRACE_SECONDS applies",
+        examples=[600],
+    )
 
 
 @router.post("/", summary="Create an agent and its first key (shown once)", request_model=AgentIn)
@@ -83,7 +133,8 @@ async def list_agents(
 
 @router.get("/{agent_id}/", summary="One agent, with its keys (ids only) and open alerts")
 async def get_agent(ctx: HttpContext, agent_id: str):
-    return await service.view(await service.get_agent(agent_id), settings_of(ctx), credentials=True)
+    # A read token sees the agent, not its keys or login.
+    return await service.view(await service.get_agent(agent_id), settings_of(ctx), credentials=reader_of(ctx) is None)
 
 
 @router.patch(
@@ -142,3 +193,36 @@ async def agent_audit(ctx: HttpContext, agent_id: str, window=Depend(range_param
     start, end = window
     rows = AuditEntry.filter(agent_id=agent_id, at__gte=start, at__lte=end).order_by("-at", "-id")
     return await paged(rows, paging, audit.view)
+
+
+@router.put(
+    "/{agent_id}/login/",
+    summary="Set the username and password clients sign in with to read this agent's data (ends earlier read tokens)",
+    request_model=LoginIn,
+)
+async def set_login(ctx: HttpContext, agent_id: str, payload):
+    if len(payload.password.encode()) > 72:
+        raise ApiError(422, "password_too_long", "A password is at most 72 bytes.")
+    agent = await login.set_login(await service.get_agent(agent_id), payload.username, payload.password)
+    await audit.record(agent.id, "login", "login_set", ctx, username=agent.username)
+    return await service.view(agent, settings_of(ctx), credentials=True)
+
+
+@router.put(
+    "/{agent_id}/login/password/",
+    summary="Change only the password of the agent's login (ends every read token)",
+    request_model=PasswordIn,
+)
+async def change_password(ctx: HttpContext, agent_id: str, payload):
+    if len(payload.password.encode()) > 72:
+        raise ApiError(422, "password_too_long", "A password is at most 72 bytes.")
+    agent = await login.change_password(await service.get_agent(agent_id), payload.password)
+    await audit.record(agent.id, "login", "password_changed", ctx, username=agent.username)
+    return await service.view(agent, settings_of(ctx), credentials=True)
+
+
+@router.delete("/{agent_id}/login/", summary="Remove the agent's username and password and end every read token")
+async def remove_login(ctx: HttpContext, agent_id: str):
+    agent = await login.remove_login(await service.get_agent(agent_id))
+    await audit.record(agent.id, "login", "login_removed", ctx)
+    return await service.view(agent, settings_of(ctx), credentials=True)

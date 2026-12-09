@@ -24,11 +24,12 @@ Prometheus, syslog or open-appsec: it reads them locally.
 
 | Path | What |
 |---|---|
-| `godeye/` | The central service (Sillo 1.3): agents, ingestion, telemetry APIs, analytics, alerts, retention |
+| `godeye/` | The central service (Sillo 1.3): agents, sign-in, ingestion, telemetry APIs, analytics, alerts, retention, API docs |
 | `godeye/migrations/` | Database migrations (`sillo db:migrate`) |
 | `docs/nobus-integration.md` | The API for Nobus: provisioning flow, every endpoint, examples |
 | `deploy/`, `Dockerfile`, `docker-compose.yml` | Running it |
 | `tests/` | Tests: every API, ingestion edge cases, real migrations |
+| `scripts/openapi_examples.py` | Captures a real answer from every route for the API docs |
 
 The agent that runs on each WAF server is a separate project, **godeye-agent** (`../godeye-agent`): one static Rust
 binary with no runtime, no database and nothing to install on the server. Its end-to-end test runs it against this service.
@@ -44,11 +45,14 @@ uv run sillo schedule:run       # alerts and retention: exactly one of these per
 ```
 
 With Docker: `POSTGRES_PASSWORD=… docker compose up -d` (PostgreSQL, Redis, a one-off migration, the service, the scheduler).
-API docs are served at `/docs` (Swagger), `/redoc` and `/openapi.json`. `/healthz` needs no auth (load balancers).
+API docs are served at `/docs` (Swagger), `/redoc` and `/openapi.json`: every route with the credentials it accepts, its
+errors and a real answer as its example. Descriptions and examples live in `godeye/core/docs.py`; after changing what a route
+answers, run `uv run python scripts/openapi_examples.py` to capture fresh examples (`tests/test_openapi.py` fails on a route
+without one, and checks the documented credentials against what the app enforces). `/healthz` needs no auth (load balancers).
 
 ## Security model
 
-- **Two credentials, never mixed.** Nobus uses a management token (`GODEYE_MANAGEMENT_TOKENS`, several allowed so it can be
+- **Separate credentials, never mixed.** Nobus uses a management token (`GODEYE_MANAGEMENT_TOKENS`, several allowed so it can be
   rotated) for `/api/v1/agents`, `/api/v1/analytics` and `/api/v1/alerts`. Each agent uses its own key for `/api/v1/agent/*`
   only. An agent key on a management route is refused (403); the management token is not an agent key (401).
 - **Agent keys** are `gde_<env>_<key id>_<32 random bytes>`. Only an HMAC-SHA256 under `GODEYE_KEY_PEPPER` is stored; the key
@@ -56,6 +60,11 @@ API docs are served at `/docs` (Swagger), `/redoc` and `/openapi.json`. `/health
   compared in constant time. Keys can be revoked (immediately), rotated (immediately or with a grace period), and expire.
 - **Identity comes from the key.** An ingest request speaks for the agent its key belongs to; an `agent_id` in the body is
   ignored. An agent can't read telemetry, manage agents or change its own identity.
+- **Read tokens** for one agent: Nobus can give an agent a username and password (`PUT /api/v1/agents/{id}/login/`, bcrypt;
+  `PUT …/login/password/` changes only the password). Only the management token can set, change or remove a login.
+  Signing in at `POST /api/v1/auth/token/` answers a `gdt_…` token (60 minutes, stored as an HMAC like keys) that reads only
+  that agent's telemetry, analytics and alerts: never another agent, the list, the audit log or any change. Ten wrong
+  passwords lock the username for 15 minutes; changing or removing the password ends every token.
 - **Disabled** agents keep their keys but get 403; **revoked** agents' keys stop at once (401). Rotating a revoked agent's key
   brings it back.
 

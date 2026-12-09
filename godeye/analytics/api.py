@@ -1,4 +1,4 @@
-"""Analytics for Nobus: /api/v1/analytics/…, over every agent or ``?agent_id=`` / ``?external_reference=``."""
+"""Analytics: /api/v1/analytics/…, over every agent or ``?agent_id=`` / ``?external_reference=``. A read token gets its own agent."""
 
 from __future__ import annotations
 
@@ -6,12 +6,11 @@ from sillo import Depend, HttpContext, Query, Router
 from sillo.cache import cache
 
 from godeye.analytics import service
-from godeye.core.auth import require_management, settings_of
+from godeye.core.auth import reader_of, require_reader, settings_of
+from godeye.core.errors import ApiError
 from godeye.core.paging import range_params
 
-router = Router(
-    prefix="/api/v1/analytics", tags=["analytics"], dependencies=[Depend(require_management, get_context=True)]
-)
+router = Router(prefix="/api/v1/analytics", tags=["analytics"], dependencies=[Depend(require_reader, get_context=True)])
 
 CACHE_SECONDS = 30
 
@@ -40,7 +39,19 @@ async def compute(report: str, start, end, agent_id, external_reference, offline
     return await getattr(service, report)(start, end, agents)
 
 
+def limit_to_reader(ctx, scoped):
+    """A read token sees only its own agent: asking for another one is refused, not quietly answered for its own."""
+    agent = reader_of(ctx)
+    if agent is None:
+        return scoped
+    agent_id, external_reference = scoped
+    if (agent_id and agent_id != agent.id) or (external_reference and external_reference != agent.external_reference):
+        raise ApiError(403, "forbidden", "A read token only reads its own agent's data.")
+    return agent.id, None
+
+
 async def run(ctx, report, window, scoped, limit: int = 20):
+    scoped = limit_to_reader(ctx, scoped)
     if report == "dashboard" and scoped[0]:
         # One agent's dashboard is cheap and is read next to its live event list: always current, never cached.
         agents = await service.scope(*scoped)
@@ -86,7 +97,10 @@ async def threat_levels(ctx: HttpContext, window=Depend(range_params), scoped=De
     return await run(ctx, "threat_levels", window, scoped)
 
 
-@router.get("/dashboard/", summary="An AppSec dashboard: traffic, malicious activity, actions, top sources, timeline, levels, assets")
+@router.get(
+    "/dashboard/",
+    summary="An AppSec dashboard: traffic, malicious activity, actions, top sources, timeline, levels, assets",
+)
 async def dashboard(
     ctx: HttpContext, window=Depend(range_params), scoped=Depend(scope_params), limit=Query(10, type=int, ge=1, le=100)
 ):

@@ -12,6 +12,7 @@ from datetime import timedelta
 from godeye.alerts import rules
 from godeye.core.clock import now
 from godeye.models import (
+    AgentAccessToken,
     Alert,
     CollectionFailure,
     HealthSnapshot,
@@ -49,6 +50,7 @@ async def retention(settings) -> dict[str, int]:
         (HealthSnapshot, "sampled_at", settings.retention_health_days),
         (IngestBatch, "received_at", settings.retention_batches_days),
         (Alert, "resolved_at", settings.retention_events_days),
+        (AgentAccessToken, "expires_at", 1),
     ]
     return {model.__name__: await purge(model, column, moment - timedelta(days=days)) for model, column, days in plan}
 

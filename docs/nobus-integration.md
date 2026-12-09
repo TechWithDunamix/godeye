@@ -6,6 +6,9 @@ How Nobus provisions, manages and reads GodEye agents. Every call below uses the
 Authorization: Bearer <GODEYE_MANAGEMENT_TOKENS value>
 ```
 
+The same API, with every request and a real answer for each route, is browsable at `/docs` (Swagger) and `/redoc`, and
+machine-readable at `/openapi.json` (for generating a client).
+
 Errors always look like `{"error": "<code>", "message": "<words>", "details": …}`. Lists take `?page=&per_page=` (up to 500)
 and answer `{data, page, per_page, total, pages}`. Time windows take `?since=&until=` (ISO 8601, default the last 24 hours,
 at most 400 days). Trailing slashes are optional.
@@ -55,6 +58,9 @@ Find an agent by deployment: `GET /api/v1/agents/?external_reference=nobus-deplo
 | `POST /api/v1/agents/{id}/rotate-key/` | new key; `{"grace_seconds": 600}` keeps the old ones working that long, `0` stops them now |
 | `POST /api/v1/agents/{id}/revoke/` | every key stops at once; rotate a key to bring the agent back |
 | `POST /api/v1/agents/{id}/disable/` · `/enable/` | refuse (403) / accept its telemetry again; keys are kept |
+| `PUT /api/v1/agents/{id}/login/` | set the username and password clients sign in with to read this agent (see below) |
+| `PUT /api/v1/agents/{id}/login/password/` | change only the password (`{"password": "…"}`); the username stays, every read token stops |
+| `DELETE /api/v1/agents/{id}/login/` | remove the login; every read token for the agent stops at once |
 
 Rotation without reinstalling: rotate with a grace period, deliver the new key with
 `printf '%s\n' "$NEW_KEY" | sudo godeye-agent set-key --key-stdin`, and the old key expires by itself.
@@ -106,3 +112,54 @@ Answers are cached for 30 seconds (the window is rounded to the minute).
 `GET /api/v1/alerts/` — open by default; `status=open|resolved|all`, `agent_id`, `severity`, `rule`.
 Rules: `agent_offline`, `openappsec_down`, `nginx_down`, `disk_low`, `queue_backlog`, `telemetry_dropped`,
 `collection_failing`, `attack_spike`. One open alert per agent and rule; it resolves by itself when the condition stops.
+
+## Reading one agent with a username and password
+
+For a client that should see one agent's data and nothing else (a customer's own dashboard, a script on their side), Nobus
+gives the agent a login instead of handing out the management token:
+
+```http
+PUT /api/v1/agents/{id}/login/
+Authorization: Bearer <management token>
+
+{"username": "shop-waf", "password": "at least twelve characters"}
+```
+
+Usernames are 3–64 characters (letters, digits, `. _ @ -`), stored in lower case and unique across agents (409
+`username_taken`). Passwords are 12–72 bytes and kept only as a bcrypt hash. `GET /api/v1/agents/{id}/` shows
+`login: {username, password_set_at, locked_until}` or `null`.
+
+To change only the password, keeping the username:
+
+```http
+PUT /api/v1/agents/{id}/login/password/
+Authorization: Bearer <management token>
+
+{"password": "a brand new password"}
+```
+
+Only the management token can set, change or remove a login: a read token or the agent's own key gets 403, and an agent
+without a login answers 409 `no_login`. Any of these ends every read token issued before and clears a lockout, and each one
+is in the agent's audit log (`login_set`, `password_changed`, `login_removed`).
+
+The client signs in, then sends the read token as a Bearer token:
+
+```http
+POST /api/v1/auth/token/
+{"username": "shop-waf", "password": "…"}
+
+200 {"access_token": "gdt_…", "token_type": "bearer", "expires_in": 3600, "expires_at": "…", "agent": {"id": "agt_…", "name": "…"}}
+```
+
+| Call | With a read token |
+|---|---|
+| `GET /api/v1/agents/{its id}/` and every `GET /api/v1/agents/{its id}/…` telemetry route above | yes (no keys or login in the answer) |
+| `GET /api/v1/analytics/…` | yes, always narrowed to its agent; another `agent_id` or `external_reference` is 403 |
+| `GET /api/v1/alerts/` | yes, its agent's only; another `agent_id` is 403 |
+| `GET /api/v1/auth/me/` · `POST /api/v1/auth/logout/` | which agent it reads · end this token now |
+| another agent, the agent list, the audit log, any change, `/api/v1/agent/*` | no (403, or 401 on the agent routes) |
+
+Tokens last `GODEYE_ACCESS_TOKEN_MINUTES` (60); sign in again when one expires (401 `token_expired`). A wrong username and a
+wrong password both answer 401 `invalid_login`. `GODEYE_LOGIN_MAX_FAILURES` (10) wrong passwords in a row lock that username
+for `GODEYE_LOGIN_LOCK_MINUTES` (15): 429 `login_locked` with `Retry-After`. Revoking the agent ends its tokens and refuses
+sign-in (403 `agent_revoked`); a disabled agent can still be read.

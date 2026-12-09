@@ -22,6 +22,11 @@ class Settings(Config):
     key_pepper: str = "change-me"
     #: Shown in the key: gde_<environment>_…
     key_environment: str = "live"
+    #: How long a read token from signing in with an agent's username and password lasts.
+    access_token_minutes: int = 60
+    #: Wrong passwords in a row before sign-in for that username is locked, and for how long.
+    login_max_failures: int = 10
+    login_lock_minutes: int = 15
     #: Redis for the analytics cache; empty uses an in-process cache.
     redis_url: str = ""
     #: An agent is offline after this many seconds without a heartbeat.
